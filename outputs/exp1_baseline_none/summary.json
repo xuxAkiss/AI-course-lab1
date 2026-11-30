@@ -1,0 +1,40 @@
+{
+  "run_name": "exp1_baseline_none",
+  "model": "baseline_cnn",
+  "params": 4692426,
+  "best_epoch": 46,
+  "best_val_acc": 0.8972,
+  "test_loss": 0.34671,
+  "test_acc": 0.8937,
+  "elapsed_sec": 372.2,
+  "per_class_acc": {
+    "airplane": 0.923,
+    "automobile": 0.947,
+    "bird": 0.825,
+    "cat": 0.806,
+    "deer": 0.91,
+    "dog": 0.811,
+    "frog": 0.93,
+    "horse": 0.917,
+    "ship": 0.94,
+    "truck": 0.928
+  },
+  "args": {
+    "model": "baseline_cnn",
+    "aug": "none",
+    "mixup_prob": 0.0,
+    "label_smoothing": 0.0,
+    "epochs": 50,
+    "batch_size": 128,
+    "lr": 0.05,
+    "weight_decay": 0.0005,
+    "optimizer": "sgd",
+    "warmup_epochs": 5,
+    "patience": 25,
+    "num_workers": 2,
+    "seed": 42,
+    "data_dir": "./data",
+    "output_dir": "./outputs",
+    "run_name": "exp1_baseline_none"
+  }
+}

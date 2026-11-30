@@ -1,0 +1,40 @@
+{
+  "run_name": "exp4_resnet18_strong",
+  "model": "cifar_resnet18",
+  "params": 11173962,
+  "best_epoch": 94,
+  "best_val_acc": 0.9596,
+  "test_loss": 0.60262,
+  "test_acc": 0.9591,
+  "elapsed_sec": 1814.9,
+  "per_class_acc": {
+    "airplane": 0.969,
+    "automobile": 0.981,
+    "bird": 0.95,
+    "cat": 0.885,
+    "deer": 0.973,
+    "dog": 0.928,
+    "frog": 0.978,
+    "horse": 0.972,
+    "ship": 0.981,
+    "truck": 0.974
+  },
+  "args": {
+    "model": "cifar_resnet18",
+    "aug": "strong",
+    "mixup_prob": 0.5,
+    "label_smoothing": 0.1,
+    "epochs": 100,
+    "batch_size": 128,
+    "lr": 0.1,
+    "weight_decay": 0.0005,
+    "optimizer": "sgd",
+    "warmup_epochs": 5,
+    "patience": 25,
+    "num_workers": 2,
+    "seed": 42,
+    "data_dir": "./data",
+    "output_dir": "./outputs",
+    "run_name": "exp4_resnet18_strong"
+  }
+}

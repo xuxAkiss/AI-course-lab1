@@ -1,0 +1,40 @@
+{
+  "run_name": "exp2_resnet18_none",
+  "model": "cifar_resnet18",
+  "params": 11173962,
+  "best_epoch": 8,
+  "best_val_acc": 0.836,
+  "test_loss": 0.55111,
+  "test_acc": 0.8234,
+  "elapsed_sec": 460.8,
+  "per_class_acc": {
+    "airplane": 0.862,
+    "automobile": 0.92,
+    "bird": 0.734,
+    "cat": 0.718,
+    "deer": 0.781,
+    "dog": 0.627,
+    "frog": 0.918,
+    "horse": 0.877,
+    "ship": 0.908,
+    "truck": 0.889
+  },
+  "args": {
+    "model": "cifar_resnet18",
+    "aug": "none",
+    "mixup_prob": 0.0,
+    "label_smoothing": 0.0,
+    "epochs": 60,
+    "batch_size": 128,
+    "lr": 0.1,
+    "weight_decay": 0.0005,
+    "optimizer": "sgd",
+    "warmup_epochs": 5,
+    "patience": 25,
+    "num_workers": 2,
+    "seed": 42,
+    "data_dir": "./data",
+    "output_dir": "./outputs",
+    "run_name": "exp2_resnet18_none"
+  }
+}

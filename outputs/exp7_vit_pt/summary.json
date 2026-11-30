@@ -1,0 +1,40 @@
+{
+  "run_name": "exp7_vit_pt",
+  "model": "vit_b_16_pretrained",
+  "params": 85806346,
+  "best_epoch": 6,
+  "best_val_acc": 0.982,
+  "test_loss": 0.55101,
+  "test_acc": 0.9805,
+  "elapsed_sec": 2370.0,
+  "per_class_acc": {
+    "airplane": 0.987,
+    "automobile": 0.991,
+    "bird": 0.984,
+    "cat": 0.97,
+    "deer": 0.981,
+    "dog": 0.955,
+    "frog": 0.995,
+    "horse": 0.986,
+    "ship": 0.988,
+    "truck": 0.968
+  },
+  "args": {
+    "model": "vit_b_16_pretrained",
+    "aug": "basic",
+    "mixup_prob": 0.0,
+    "label_smoothing": 0.1,
+    "epochs": 6,
+    "batch_size": 64,
+    "lr": 0.0001,
+    "weight_decay": 0.0005,
+    "optimizer": "adamw",
+    "warmup_epochs": 1,
+    "patience": 25,
+    "num_workers": 2,
+    "seed": 42,
+    "data_dir": "./data",
+    "output_dir": "./outputs",
+    "run_name": "exp7_vit_pt"
+  }
+}

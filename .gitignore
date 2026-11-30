@@ -1,0 +1,16 @@
+# Datasets and large model weights
+data/
+*.pt
+*.pth
+*.tar.gz
+
+# Python cache
+__pycache__/
+*.py[cod]
+.venv/
+
+# Reports & assignment PDF (excluded per request)
+*.docx
+*.pdf
+REPORT.md
+build_report_docx.py
