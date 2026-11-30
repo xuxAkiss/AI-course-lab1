@@ -37,7 +37,45 @@ def denormalize(img_tensor: torch.Tensor, use_imagenet: bool) -> np.ndarray:
 
 
 def plot_training_curves(run_dirs: List[Path], save_path: Path) -> None:
-    """Plot Train/Val Loss and Accuracy curves across multiple runs."""
+    """Plot Train/Val Loss and Accuracy curves; use 3-group panels when comparing >=4 runs."""
+    if len(run_dirs) >= 4:
+        groups = [
+            ("Baseline & No-Aug (exp1-exp2)", [d for d in run_dirs if "exp1" in d.name or "exp2" in d.name]),
+            ("Augmentation & SE (exp3-exp5)", [d for d in run_dirs if "exp3" in d.name or "exp4" in d.name or "exp5" in d.name]),
+            ("Pretrained Fine-tuning (exp6-exp7)", [d for d in run_dirs if "exp6" in d.name or "exp7" in d.name]),
+        ]
+        markers = ["o", "s", "^", "D"]
+        fig, axes = plt.subplots(2, 3, figsize=(15, 7.2))
+        for col, (g_title, g_dirs) in enumerate(groups):
+            for idx, rdir in enumerate(g_dirs):
+                hist_file = rdir / "history.json"
+                if not hist_file.exists():
+                    continue
+                with open(hist_file, "r", encoding="utf-8") as f:
+                    hist = json.load(f)
+                epochs = range(1, len(hist["train_loss"]) + 1)
+                mk = markers[idx % len(markers)]
+                step = max(1, len(epochs) // 8)
+                label = rdir.name
+                axes[0, col].plot(epochs, hist["train_loss"], linestyle="--", alpha=0.55)
+                axes[0, col].plot(epochs, hist["val_loss"], linewidth=1.8, marker=mk, markevery=step, markersize=4, label=f"{label} (val)")
+                axes[1, col].plot(epochs, [a * 100 for a in hist["train_acc"]], linestyle="--", alpha=0.55)
+                axes[1, col].plot(epochs, [a * 100 for a in hist["val_acc"]], linewidth=1.8, marker=mk, markevery=step, markersize=4, label=f"{label} (val)")
+            axes[0, col].set_title(f"{g_title} — Loss", fontsize=10)
+            axes[0, col].set_ylabel("Loss")
+            axes[0, col].grid(True, alpha=0.3)
+            axes[0, col].legend(fontsize=7.5)
+            axes[1, col].set_title(f"{g_title} — Accuracy", fontsize=10)
+            axes[1, col].set_xlabel("Epoch")
+            axes[1, col].set_ylabel("Accuracy (%)")
+            axes[1, col].grid(True, alpha=0.3)
+            axes[1, col].legend(fontsize=7.5)
+        plt.tight_layout()
+        save_path.parent.mkdir(parents=True, exist_ok=True)
+        plt.savefig(save_path, dpi=220)
+        plt.close()
+        return
+
     fig, axes = plt.subplots(1, 2, figsize=(13, 5))
     for rdir in run_dirs:
         hist_file = rdir / "history.json"
@@ -183,19 +221,19 @@ def plot_misclassified_and_gradcam(
         plt.savefig(run_dir / "misclassified.png", dpi=200)
         plt.close()
 
-    # 2. Grad-CAM on 4 correct + 4 misclassified samples
+    # 2. Grad-CAM on 2 correct + 2 misclassified samples (large & readable)
     if model_name == "vit_b_16_pretrained":
         return
     target_layer = get_target_layer(model, model_name)
     cam_engine = GradCAM(model, target_layer)
     try:
-        samples = [(img, t, t, True) for img, t in zip(cor_imgs[:4], cor_true[:4])] + [
+        samples = [(img, t, t, True) for img, t in zip(cor_imgs[:2], cor_true[:2])] + [
             (img, t, p, False)
-            for img, t, p in zip(mis_imgs[:4], mis_true[:4], mis_pred[:4])
+            for img, t, p in zip(mis_imgs[:2], mis_true[:2], mis_pred[:2])
         ]
         if not samples:
             return
-        fig, axes = plt.subplots(2, len(samples), figsize=(2.4 * len(samples), 5.2))
+        fig, axes = plt.subplots(2, len(samples), figsize=(3.0 * len(samples), 5.6))
         for col, (img, t, p, is_ok) in enumerate(samples):
             inp = img.unsqueeze(0).to(device)
             heatmap = cam_engine(inp, class_idx=p)
@@ -206,18 +244,18 @@ def plot_misclassified_and_gradcam(
             tag = "OK" if is_ok else "ERR"
             color = "#15803d" if is_ok else "#b91c1c"
             axes[0, col].set_title(
-                f"[{tag}] T:{CIFAR10_CLASSES[t]}\nP:{CIFAR10_CLASSES[p]}",
-                fontsize=8.5,
+                f"({col+1}) [{tag}] T:{CIFAR10_CLASSES[t]}\nP:{CIFAR10_CLASSES[p]}",
+                fontsize=10.5,
                 color=color,
             )
 
             axes[1, col].imshow(orig)
             axes[1, col].imshow(heatmap, cmap="jet", alpha=0.48)
             axes[1, col].axis("off")
-            axes[1, col].set_title("Grad-CAM", fontsize=8.5)
+            axes[1, col].set_title("Grad-CAM", fontsize=10.0)
 
         plt.tight_layout()
-        plt.savefig(run_dir / "gradcam.png", dpi=200)
+        plt.savefig(run_dir / "gradcam.png", dpi=220)
         plt.close()
     finally:
         cam_engine.remove()
@@ -251,10 +289,12 @@ def main() -> None:
     model.eval()
 
     all_preds, all_targets = [], []
+    use_amp = device.type == "cuda"
     with torch.no_grad():
         for images, targets in test_loader:
             images = images.to(device)
-            outputs = model(images)
+            with torch.amp.autocast(device_type=device.type, enabled=use_amp):
+                outputs = model(images)
             all_preds.append(outputs.argmax(dim=1).cpu().numpy())
             all_targets.append(targets.numpy())
 
