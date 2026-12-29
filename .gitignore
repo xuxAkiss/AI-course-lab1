@@ -29,7 +29,7 @@ report/*.pdf
 *.onnx
 
 # Submission bundles & generated temporary artifacts
-submission/
+/submission/
 *.tmp
 *.log
 
