@@ -1,0 +1,36 @@
+# Raw dataset and course materials (NEVER commit raw data per requirements!)
+data_raw/
+project5/
+project5.zip
+*.zip
+实验五要求.pptx
+*.pptx
+
+# Checkpoints, model weights, and large run outputs
+outputs/checkpoints/
+outputs/oof/
+outputs/cache/
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.ckpt
+*.onnx
+
+# Submission bundles & generated temporary artifacts
+submission/
+*.tmp
+*.log
+
+# Python / Jupyter / IDE
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
