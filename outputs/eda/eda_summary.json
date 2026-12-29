@@ -1,0 +1,280 @@
+{
+  "n_train": 4000,
+  "n_test": 511,
+  "n_total_data_files": 4869,
+  "n_unused_data_files": 358,
+  "train_label_counts": {
+    "positive": 2388,
+    "negative": 1193,
+    "neutral": 419
+  },
+  "train_label_ratios": {
+    "positive": 0.597,
+    "negative": 0.2983,
+    "neutral": 0.1047
+  },
+  "encoding_counts_all": {
+    "utf-8": 3450,
+    "gb18030": 1061
+  },
+  "encoding_counts_train": {
+    "utf-8": 3057,
+    "gb18030": 943
+  },
+  "encoding_counts_test": {
+    "utf-8": 393,
+    "gb18030": 118
+  },
+  "script_counts_train": {
+    "ASCII (EN)": 3840,
+    "Japanese": 71,
+    "Latin-Ext": 64,
+    "Cyrillic": 21,
+    "Chinese": 4
+  },
+  "artifacts_train_pct": {
+    "has_url": 29.43,
+    "has_rt": 40.88,
+    "has_mention": 54.45,
+    "has_hashtag": 50.72,
+    "has_qmarks": 9.32
+  },
+  "text_char_len_train": {
+    "raw_min": 3,
+    "raw_median": 91.0,
+    "raw_mean": 90.83,
+    "raw_max": 140,
+    "clean_median": 74.0,
+    "clean_mean": 69.27,
+    "clean_empty_fallback": 58
+  },
+  "image_stats_all": {
+    "modes": {
+      "RGB": 4511
+    },
+    "width_min_med_max": [
+      48,
+      600,
+      600
+    ],
+    "height_min_med_max": [
+      48,
+      452,
+      1199
+    ]
+  },
+  "duplicates": {
+    "train_dup_text_groups": 122,
+    "train_conflict_text_groups": 34,
+    "train_dup_img_groups": 31,
+    "train_conflict_img_groups": 6,
+    "test_texts_in_train": 40,
+    "test_imgs_in_train": 10
+  },
+  "fold_label_dist": {
+    "fold_0": {
+      "positive": 477,
+      "negative": 239,
+      "neutral": 84
+    },
+    "fold_1": {
+      "positive": 477,
+      "negative": 239,
+      "neutral": 84
+    },
+    "fold_2": {
+      "positive": 478,
+      "negative": 239,
+      "neutral": 83
+    },
+    "fold_3": {
+      "positive": 478,
+      "negative": 238,
+      "neutral": 84
+    },
+    "fold_4": {
+      "positive": 478,
+      "negative": 238,
+      "neutral": 84
+    }
+  },
+  "group_fold_label_dist": {
+    "fold_0": {
+      "positive": 478,
+      "negative": 238,
+      "neutral": 84
+    },
+    "fold_1": {
+      "positive": 477,
+      "negative": 239,
+      "neutral": 84
+    },
+    "fold_2": {
+      "positive": 478,
+      "negative": 238,
+      "neutral": 84
+    },
+    "fold_3": {
+      "positive": 477,
+      "negative": 239,
+      "neutral": 84
+    },
+    "fold_4": {
+      "positive": 478,
+      "negative": 239,
+      "neutral": 83
+    }
+  },
+  "top_hashtags_by_class": {
+    "positive": [
+      [
+        "love",
+        58
+      ],
+      [
+        "happy",
+        46
+      ],
+      [
+        "passionate",
+        40
+      ],
+      [
+        "happiness",
+        34
+      ],
+      [
+        "winter",
+        32
+      ],
+      [
+        "positive",
+        32
+      ],
+      [
+        "strong",
+        31
+      ],
+      [
+        "february",
+        28
+      ],
+      [
+        "rainy",
+        28
+      ],
+      [
+        "stormy",
+        28
+      ],
+      [
+        "windy",
+        28
+      ],
+      [
+        "calm",
+        27
+      ]
+    ],
+    "neutral": [
+      [
+        "disgraced",
+        7
+      ],
+      [
+        "broken",
+        5
+      ],
+      [
+        "jeans",
+        5
+      ],
+      [
+        "distressed",
+        5
+      ],
+      [
+        "zealous",
+        4
+      ],
+      [
+        "wild",
+        3
+      ],
+      [
+        "gloomy",
+        3
+      ],
+      [
+        "black",
+        3
+      ],
+      [
+        "beaten",
+        3
+      ],
+      [
+        "forsaken",
+        3
+      ],
+      [
+        "citizensofhumanity",
+        3
+      ],
+      [
+        "relaxed",
+        3
+      ]
+    ],
+    "negative": [
+      [
+        "abandoned",
+        25
+      ],
+      [
+        "depressed",
+        20
+      ],
+      [
+        "depression",
+        18
+      ],
+      [
+        "broken",
+        16
+      ],
+      [
+        "sad",
+        10
+      ],
+      [
+        "horrified",
+        10
+      ],
+      [
+        "art",
+        10
+      ],
+      [
+        "photography",
+        9
+      ],
+      [
+        "bleak",
+        9
+      ],
+      [
+        "stopboknal2015",
+        9
+      ],
+      [
+        "anger",
+        9
+      ],
+      [
+        "urbex",
+        7
+      ]
+    ]
+  }
+}
