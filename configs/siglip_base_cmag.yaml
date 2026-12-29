@@ -1,0 +1,18 @@
+base_config: base.yaml
+exp_name: siglip_base_cmag
+
+model:
+  backbone_type: siglip
+  model_name: google/siglip-base-patch16-384
+  max_length: 64
+  hidden_dim: 512
+  gradient_checkpointing: true
+
+train:
+  epochs: 8
+  batch_size: 8
+  eval_batch_size: 16
+  grad_accum_steps: 4
+  backbone_lr: 1.5e-5
+  head_lr: 2.0e-4
+  freeze_backbone_epochs: 1

@@ -1,0 +1,27 @@
+base_config: base.yaml
+exp_name: dummy_smoke
+
+data:
+  num_workers: 0
+
+model:
+  backbone_type: dummy
+  dummy_dim: 64
+  image_size: 64
+  hidden_dim: 64
+  num_heads: 4
+  fusion_type: cmag
+
+train:
+  epochs: 2
+  batch_size: 8
+  eval_batch_size: 16
+  grad_accum_steps: 1
+  backbone_lr: 1.0e-3
+  head_lr: 2.0e-3
+  freeze_backbone_epochs: 0
+  use_amp: false
+  ema_decay: 0.99
+  patience: 2
+  save_checkpoint: true
+  quiet: true

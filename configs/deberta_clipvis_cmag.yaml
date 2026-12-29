@@ -1,0 +1,20 @@
+base_config: base.yaml
+exp_name: deberta_clipvis_cmag
+
+model:
+  backbone_type: dual
+  text_model_name: microsoft/deberta-v3-base
+  vision_model_name: openai/clip-vit-large-patch14
+  vision_type: clip_vision
+  max_length: 128
+  hidden_dim: 512
+  gradient_checkpointing: true
+
+train:
+  epochs: 8
+  batch_size: 8
+  eval_batch_size: 16
+  grad_accum_steps: 4
+  backbone_lr: 1.5e-5
+  head_lr: 2.0e-4
+  freeze_backbone_epochs: 1

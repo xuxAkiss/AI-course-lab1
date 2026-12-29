@@ -1,0 +1,16 @@
+base_config: base.yaml
+exp_name: clip_base_cmag
+
+model:
+  backbone_type: clip
+  model_name: openai/clip-vit-base-patch16
+  max_length: 77
+  hidden_dim: 512
+  gradient_checkpointing: false
+
+train:
+  epochs: 8
+  batch_size: 16
+  grad_accum_steps: 2
+  backbone_lr: 1.5e-5
+  head_lr: 2.0e-4

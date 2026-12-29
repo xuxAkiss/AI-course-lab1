@@ -1,0 +1,16 @@
+base_config: base.yaml
+exp_name: blip_base_cmag
+
+model:
+  backbone_type: blip
+  model_name: Salesforce/blip-itm-base-coco
+  max_length: 96
+  hidden_dim: 512
+  gradient_checkpointing: false
+
+train:
+  epochs: 8
+  batch_size: 16
+  grad_accum_steps: 2
+  backbone_lr: 1.5e-5
+  head_lr: 2.0e-4
