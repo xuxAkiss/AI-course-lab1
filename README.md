@@ -136,7 +136,42 @@ python -m scripts.check_submission --pred outputs/submission/test_predictions.tx
 
 ## 4. Key Experimental Results
 
-*(To be populated automatically after GPU training completes.)*
+All ablation & architecture comparisons are strictly controlled on Fold-0 (`N=800`, identical seed=42 & preprocessing), followed by full 5-Fold Cross-Validation (`N=4,000` OOF) for final test inference.
+
+### 4.1 Mandatory Unimodal vs. Multimodal Ablation (Same Backbone)
+
+| Backbone | Input Modality | Val Acc | Macro-F1 | Weighted-F1 | Neutral-F1 | Gain vs. Best Unimodal |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **CLIP-ViT-B/16** | Text-Only (`U1`) | 72.75% | 60.41% | 70.86% | 38.02% | Baseline |
+| **CLIP-ViT-B/16** | Image-Only (`U2`) | 73.25% | 61.67% | 72.15% | 37.68% | Baseline |
+| **CLIP-ViT-B/16** | **Multimodal CMAG-Net (`P3`)** | **77.50%** | **66.69%** | **76.55%** | **44.14%** | **+4.25% Acc / +5.02% F1** |
+| **CLIP-ViT-L/14** | Text-Only (`U3`) | 71.88% | 60.45% | 70.72% | 37.88% | Baseline |
+| **CLIP-ViT-L/14** | Image-Only (`U4`) | 74.00% | 62.42% | 72.81% | 37.76% | Baseline |
+| **CLIP-ViT-L/14** | **Multimodal CMAG-Net (`B6`)** | **77.38%** | **65.73%** | **76.52%** | **40.00%** | **+3.38% Acc / +3.31% F1** |
+
+### 4.2 Controlled Fusion Architecture Comparison (Identical `CLIP-ViT-B/16`)
+
+| Fusion Architecture | Val Acc | Macro-F1 | Neutral-F1 | Image-Only Masked Acc | ECE (↓) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Late Decision Fusion (`F1`) | 77.38% | 64.40% | 36.67% | 73.88% | 0.1335 |
+| Early/Mid Concat MLP (`F2`) | 76.25% | 63.83% | 37.88% | 72.13% | 0.0878 |
+| Bilinear Interaction (`F3`) | 76.25% | 62.74% | 32.56% | 72.75% | 0.0922 |
+| GMU Only (`F4`) | 76.13% | 64.64% | 41.10% | 71.50% | 0.0876 |
+| Cross-Attention Only (`F5`) | 75.63% | 64.11% | 38.67% | 67.50% | 0.1253 |
+| **CMAG-Net (Ours, `F6` / `P3`)** | **77.13% / 77.50%** | **65.19% / 66.69%** | **40.60% / 44.14%** | **72.88% / 72.38%** | **0.0589** |
+
+### 4.3 Backbone Paradigms & Data-Driven Bad-Case Iterations
+
+- **Backbone Paradigm Leap**: Upgrading vision encoders from ImageNet (`BERT+ResNet50`: 74.50% Acc / 62.00% image-only; `RoBERTa+ViT-B`: 73.63% Acc / 63.50% image-only) to vision-language aligned encoders (`CLIP-ViT-L/14`: **77.38%** / 73.13% image-only; `SigLIP-384`: 76.38% / **74.63%** image-only, ECE=0.0327) yields **+10%–12.6% vision-only gain** on meme/social imagery.
+- **Bad-Case Iterative Progression** (`CLIP-ViT-B/16`): Raw CE (`76.00% / 64.13% / ECE 0.1818`) → +Logit-Adj (`76.25% / 64.79%`) → +LS+EMA (`76.50% / 66.32% / ECE 0.0599`) → **+R-Drop (`76.75% / 66.96% / Neutral-F1 44.44% / ECE 0.0431`)**; verified leak-free on strict `StratifiedGroupKFold` (`76.88% / 67.65% / Neutral-F1 48.78%`).
+
+### 4.4 Full 5-Fold Cross-Validation & 10-Model Calibrated Ensemble (`N=4,000` OOF)
+
+| 5-Fold Model / Ensemble | 5-Fold Mean ± Std | Full OOF Acc | Full OOF Macro-F1 | Weighted-F1 | ECE (↓) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `CLIP-ViT-B/16 + CMAG-Net` (Logit-Adj τ=0.20) | 76.95% ± 0.70% | 76.95% | 67.14% | 76.53% | 0.0456 |
+| `CLIP-ViT-L/14 + CMAG-Net` (Top-6 Freeze, CE+LS) | 77.68% ± 0.60% | 77.68% | 66.72% | 76.90% | 0.0442 |
+| **10-Model Calibrated Ensemble (`w = 0.483 / 0.517`)** | — | **78.23%** | **67.73%** | **77.50%** | **0.0220** |
 
 ---
 

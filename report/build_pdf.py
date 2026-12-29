@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import argparse
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
-import fitz  # PyMuPDF
+import pymupdf
 
 
 BROWSER_CANDIDATES = [
@@ -29,21 +31,31 @@ def build_pdf(html_path: Path, pdf_path: Path, max_pages: int = 8, render_previe
     pdf_abs = pdf_path.resolve()
     pdf_abs.parent.mkdir(parents=True, exist_ok=True)
 
-    cmd = [
-        str(browser),
-        "--headless=new",
-        "--disable-gpu",
-        "--no-pdf-header-footer",
-        f"--print-to-pdf={pdf_abs}",
-        html_abs.as_uri(),
-    ]
-    subprocess.run(cmd, check=True)
+    tmp_profile = Path(tempfile.mkdtemp(prefix="lab5_pdf_profile_"))
+    try:
+        cmd = [
+            str(browser),
+            "--headless=new",
+            "--no-sandbox",
+            "--disable-gpu",
+            "--disable-extensions",
+            "--disable-crash-reporter",
+            f"--user-data-dir={tmp_profile}",
+            "--no-pdf-header-footer",
+            f"--print-to-pdf={pdf_abs}",
+            html_abs.as_uri(),
+        ]
+        subprocess.run(cmd, check=True, timeout=45)
+    finally:
+        shutil.rmtree(tmp_profile, ignore_errors=True)
 
-    doc = fitz.open(pdf_abs)
+    doc = pymupdf.open(pdf_abs)
     n_pages = len(doc)
     print(f"Rendered PDF: {pdf_abs} ({n_pages} pages)")
     if render_preview_dir is not None:
         render_preview_dir.mkdir(parents=True, exist_ok=True)
+        for old in render_preview_dir.glob("page_*.png"):
+            old.unlink()
         for i, page in enumerate(doc, start=1):
             pix = page.get_pixmap(dpi=150)
             pix.save(render_preview_dir / f"page_{i}.png")
