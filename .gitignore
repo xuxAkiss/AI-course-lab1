@@ -6,10 +6,13 @@ project5.zip
 实验五要求.pptx
 *.pptx
 
-# Checkpoints, model weights, and large run outputs
+# Checkpoints, model weights, and large/raw-text run outputs
 outputs/checkpoints/
 outputs/oof/
 outputs/cache/
+outputs/eda/*examples*.csv
+outputs/eda/blip_captions.csv
+outputs/_smoke_test/
 *.pt
 *.pth
 *.bin

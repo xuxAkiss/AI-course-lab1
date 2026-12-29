@@ -12,7 +12,7 @@ from transformers import (
     AutoModel,
     AutoProcessor,
     AutoTokenizer,
-    BlipModel,
+    BlipForImageTextRetrieval,
     CLIPModel,
     CLIPVisionModel,
     SiglipModel,
@@ -196,12 +196,12 @@ class SigLIPBackbone(nn.Module):
 
 
 class BLIPBackbone(nn.Module):
-    """Wraps HuggingFace BlipModel into the unified sequence+pooled interface."""
+    """Wraps HuggingFace BlipForImageTextRetrieval into the unified sequence+pooled interface."""
 
     def __init__(self, model_name: str) -> None:
         super().__init__()
-        self.blip = BlipModel.from_pretrained(model_name)
-        proj_dim = int(self.blip.config.projection_dim)
+        self.blip = BlipForImageTextRetrieval.from_pretrained(model_name)
+        proj_dim = int(self.blip.config.image_text_hidden_size)
         self.text_dim = proj_dim
         self.vision_dim = proj_dim
 
@@ -216,13 +216,13 @@ class BLIPBackbone(nn.Module):
         pixel_values: torch.Tensor,
         token_type_ids: Optional[torch.Tensor] = None,
     ) -> BackboneOutput:
-        text_out = self.blip.text_model(input_ids=input_ids, attention_mask=attention_mask)
         vision_out = self.blip.vision_model(pixel_values=pixel_values)
+        text_out = self.blip.text_encoder(input_ids=input_ids, attention_mask=attention_mask)
 
-        text_seq = self.blip.text_projection(text_out.last_hidden_state)
-        text_pooled = self.blip.text_projection(text_out.pooler_output)
-        vision_seq = self.blip.visual_projection(vision_out.last_hidden_state)
-        vision_pooled = self.blip.visual_projection(vision_out.pooler_output)
+        text_seq = self.blip.text_proj(text_out.last_hidden_state)
+        text_pooled = self.blip.text_proj(text_out.last_hidden_state[:, 0, :])
+        vision_seq = self.blip.vision_proj(vision_out.last_hidden_state)
+        vision_pooled = self.blip.vision_proj(vision_out.last_hidden_state[:, 0, :])
 
         return BackboneOutput(
             text_seq=text_seq,

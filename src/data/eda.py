@@ -286,12 +286,14 @@ def plot_eda_figure(train_meta: pd.DataFrame, all_meta: pd.DataFrame, save_path:
         enc_counts.values,
         labels=enc_labels,
         colors=enc_colors,
-        startangle=135,
-        wedgeprops={"edgecolor": "white", "linewidth": 1.5, "width": 0.45},
-        textprops={"fontsize": 9.5, "fontweight": "bold"},
+        startangle=35,
+        radius=0.88,
+        labeldistance=1.12,
+        wedgeprops={"edgecolor": "white", "linewidth": 1.5, "width": 0.40},
+        textprops={"fontsize": 9.2, "fontweight": "bold"},
     )
-    ax.text(0, 0, f"N = {len(all_meta)}\nTexts", ha="center", va="center", fontsize=10, fontweight="bold")
-    ax.set_title("(b) Text Encoding Audit (GB18030 Trap)")
+    ax.text(0, 0, f"N = {len(all_meta)}\nTexts", ha="center", va="center", fontsize=9.8, fontweight="bold")
+    ax.set_title("(b) Text Encoding Audit (GB18030 Trap)", pad=10)
 
     # Panel C: Twitter Artifact Prevalence by Sentiment Class
     ax = axes[1, 0]

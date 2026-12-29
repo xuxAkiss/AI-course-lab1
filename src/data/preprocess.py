@@ -26,7 +26,7 @@ _BROKEN_QMARKS_RE = re.compile(r"\?{2,}")
 _MULTI_SPACE_RE = re.compile(r"\s+")
 _CAMEL_1_RE = re.compile(r"([a-z\u00e0-\u00ff])([A-Z\u00c0-\u00df])")
 _CAMEL_2_RE = re.compile(r"([A-Z]+)([A-Z][a-z])")
-_ALPHA_NUM_RE = re.compile(r"([A-Za-z])(\d)|(\d)([A-Za-z])")
+_ALPHA_NUM_RE = re.compile(r"(?<=[A-Za-z])(?=\d)|(?<=\d)(?=[A-Za-z])")
 
 # Common social-media compound hashtag suffixes/prefixes that appear frequently in MVSA
 _COMPOUND_HINTS = {
@@ -108,7 +108,7 @@ def split_hashtag(tag: str) -> str:
     spaced = _CAMEL_2_RE.sub(r"\1 \2", spaced)
     spaced = _CAMEL_1_RE.sub(r"\1 \2", spaced)
     # Split letter-digit transitions (e.g., Safety4Bapuji -> Safety 4 Bapuji)
-    spaced = _ALPHA_NUM_RE.sub(lambda m: f"{m.group(1) or m.group(3)} {m.group(2) or m.group(4)}", spaced)
+    spaced = _ALPHA_NUM_RE.sub(" ", spaced)
     spaced = _MULTI_SPACE_RE.sub(" ", spaced).strip()
 
     # Preserve readability for ALL-CAPS tags (e.g., ANGER -> anger, while leaving mixed case intact)
