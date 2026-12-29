@@ -1,0 +1,209 @@
+{
+  "exp_name": "F4_gmu_only",
+  "fold": 0,
+  "split_type": "stratified",
+  "seed": 42,
+  "device": "cuda",
+  "amp_dtype": "torch.bfloat16",
+  "best_epoch": 6,
+  "select_metric": "composite",
+  "elapsed_sec": 341.24,
+  "n_params_total": 152385546,
+  "n_params_trainable": 152385546,
+  "best_val_metrics": {
+    "accuracy": 0.76125,
+    "macro_f1": 0.64641,
+    "weighted_f1": 0.75105,
+    "composite": 0.70383,
+    "ece": 0.08755,
+    "per_class": {
+      "negative": {
+        "precision": 0.75635,
+        "recall": 0.62343,
+        "f1": 0.68349,
+        "support": 239
+      },
+      "neutral": {
+        "precision": 0.48387,
+        "recall": 0.35714,
+        "f1": 0.41096,
+        "support": 84
+      },
+      "positive": {
+        "precision": 0.79482,
+        "recall": 0.90147,
+        "f1": 0.84479,
+        "support": 477
+      }
+    },
+    "confusion_matrix": [
+      [
+        149,
+        19,
+        71
+      ],
+      [
+        14,
+        30,
+        40
+      ],
+      [
+        34,
+        13,
+        430
+      ]
+    ]
+  },
+  "masked_modality_ablation": {
+    "mask_image_text_only": {
+      "accuracy": 0.68125,
+      "macro_f1": 0.57309,
+      "weighted_f1": 0.68414,
+      "composite": 0.62717,
+      "ece": 0.0993,
+      "per_class": {
+        "negative": {
+          "precision": 0.66,
+          "recall": 0.5523,
+          "f1": 0.60137,
+          "support": 239
+        },
+        "neutral": {
+          "precision": 0.29091,
+          "recall": 0.38095,
+          "f1": 0.3299,
+          "support": 84
+        },
+        "positive": {
+          "precision": 0.77755,
+          "recall": 0.79874,
+          "f1": 0.788,
+          "support": 477
+        }
+      },
+      "confusion_matrix": [
+        [
+          132,
+          34,
+          73
+        ],
+        [
+          16,
+          32,
+          36
+        ],
+        [
+          52,
+          44,
+          381
+        ]
+      ]
+    },
+    "mask_text_image_only": {
+      "accuracy": 0.715,
+      "macro_f1": 0.60817,
+      "weighted_f1": 0.71114,
+      "composite": 0.66159,
+      "ece": 0.06366,
+      "per_class": {
+        "negative": {
+          "precision": 0.65611,
+          "recall": 0.60669,
+          "f1": 0.63043,
+          "support": 239
+        },
+        "neutral": {
+          "precision": 0.4026,
+          "recall": 0.36905,
+          "f1": 0.38509,
+          "support": 84
+        },
+        "positive": {
+          "precision": 0.78884,
+          "recall": 0.83019,
+          "f1": 0.80899,
+          "support": 477
+        }
+      },
+      "confusion_matrix": [
+        [
+          145,
+          18,
+          76
+        ],
+        [
+          23,
+          31,
+          30
+        ],
+        [
+          53,
+          28,
+          396
+        ]
+      ]
+    }
+  },
+  "config": {
+    "exp_name": "F4_gmu_only",
+    "seed": 42,
+    "data": {
+      "data_dir": "data_raw/project5/data",
+      "splits_csv": "outputs/splits/train_folds.csv",
+      "test_txt": "data_raw/project5/test_without_label.txt",
+      "fold": 0,
+      "split_type": "stratified",
+      "text_mode": "clean_keep_hashtag",
+      "image_aug": "standard",
+      "caption_csv": null,
+      "num_workers": 2
+    },
+    "model": {
+      "backbone_type": "clip",
+      "model_name": "openai/clip-vit-base-patch16",
+      "fusion_type": "gmu",
+      "hidden_dim": 512,
+      "num_heads": 8,
+      "num_cross_layers": 1,
+      "dropout": 0.3,
+      "modality_mode": "multimodal",
+      "modality_dropout_p": 0.0,
+      "use_cross_attn": true,
+      "use_gmu": true,
+      "use_aux_heads": false,
+      "gradient_checkpointing": false,
+      "max_length": 77
+    },
+    "loss": {
+      "loss_type": "ce",
+      "label_smoothing": 0.05,
+      "use_class_weights": true,
+      "class_weight_mode": "sqrt_inv",
+      "focal_gamma": 1.5,
+      "logit_adj_tau": 0.35,
+      "aux_text_weight": 0.0,
+      "aux_image_weight": 0.0,
+      "rdrop_alpha": 0.0
+    },
+    "train": {
+      "epochs": 8,
+      "batch_size": 32,
+      "eval_batch_size": 32,
+      "grad_accum_steps": 1,
+      "backbone_lr": 1.5e-05,
+      "head_lr": 0.0002,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.1,
+      "max_grad_norm": 1.0,
+      "freeze_backbone_epochs": 1,
+      "use_amp": true,
+      "amp_dtype": "bf16",
+      "ema_decay": 0.995,
+      "select_metric": "composite",
+      "patience": 4,
+      "save_checkpoint": false,
+      "run_masked_ablation": true,
+      "quiet": false
+    }
+  }
+}

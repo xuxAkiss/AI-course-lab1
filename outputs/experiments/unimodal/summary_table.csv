@@ -1,0 +1,4 @@
+exp_id,fold,split_type,accuracy,macro_f1,weighted_f1,composite,neg_f1,neu_f1,pos_f1,ece,mask_img_acc,mask_txt_acc,best_epoch,elapsed_sec
+U1_clip_base_text_only,0,stratified,0.7275,0.6041,0.70858,0.6658,0.62264,0.38017,0.80948,0.10751,,,3,197.71
+U2_clip_base_image_only,0,stratified,0.7325,0.61672,0.72148,0.67461,0.66071,0.37681,0.81262,0.03335,,,4,301.62
+U3_clip_large_text_only,0,stratified,0.71875,0.60446,0.70718,0.6616,0.63181,0.37879,0.80278,0.03868,,,4,541.88

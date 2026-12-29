@@ -1,0 +1,5 @@
+exp_id,fold,split_type,accuracy,macro_f1,weighted_f1,composite,neg_f1,neu_f1,pos_f1,ece,mask_img_acc,mask_txt_acc,best_epoch,elapsed_sec
+I0_baseline_ce,0,stratified,0.76,0.64131,0.75171,0.70066,0.69584,0.38356,0.84453,0.18184,0.695,0.715,8,473.35
+I1a_weighted_ce,0,stratified,0.75875,0.65065,0.75211,0.7047,0.6586,0.43931,0.85404,0.17567,0.71125,0.6825,5,375.78
+I1b_focal_loss,0,stratified,0.75125,0.62532,0.73902,0.68828,0.67974,0.3609,0.83532,0.11977,0.7125,0.705,6,340.99
+I1c_logit_adjusted,0,stratified,0.7625,0.64791,0.75347,0.70521,0.70246,0.4,0.84127,0.1889,0.6975,0.72,7,338.63

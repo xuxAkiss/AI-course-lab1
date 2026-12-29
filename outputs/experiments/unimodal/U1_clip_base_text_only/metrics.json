@@ -1,0 +1,120 @@
+{
+  "exp_name": "U1_clip_base_text_only",
+  "fold": 0,
+  "split_type": "stratified",
+  "seed": 42,
+  "device": "cuda",
+  "amp_dtype": "torch.bfloat16",
+  "best_epoch": 3,
+  "select_metric": "composite",
+  "elapsed_sec": 197.71,
+  "n_params_total": 157253642,
+  "n_params_trainable": 157253642,
+  "best_val_metrics": {
+    "accuracy": 0.7275,
+    "macro_f1": 0.6041,
+    "weighted_f1": 0.70858,
+    "composite": 0.6658,
+    "ece": 0.10751,
+    "per_class": {
+      "negative": {
+        "precision": 0.71351,
+        "recall": 0.5523,
+        "f1": 0.62264,
+        "support": 239
+      },
+      "neutral": {
+        "precision": 0.62162,
+        "recall": 0.27381,
+        "f1": 0.38017,
+        "support": 84
+      },
+      "positive": {
+        "precision": 0.73875,
+        "recall": 0.89518,
+        "f1": 0.80948,
+        "support": 477
+      }
+    },
+    "confusion_matrix": [
+      [
+        132,
+        7,
+        100
+      ],
+      [
+        10,
+        23,
+        51
+      ],
+      [
+        43,
+        7,
+        427
+      ]
+    ]
+  },
+  "masked_modality_ablation": {},
+  "config": {
+    "exp_name": "U1_clip_base_text_only",
+    "seed": 42,
+    "data": {
+      "data_dir": "data_raw/project5/data",
+      "splits_csv": "outputs/splits/train_folds.csv",
+      "test_txt": "data_raw/project5/test_without_label.txt",
+      "fold": 0,
+      "split_type": "stratified",
+      "text_mode": "clean_keep_hashtag",
+      "image_aug": "standard",
+      "caption_csv": null,
+      "num_workers": 2
+    },
+    "model": {
+      "backbone_type": "clip",
+      "model_name": "openai/clip-vit-base-patch16",
+      "fusion_type": "cmag",
+      "hidden_dim": 512,
+      "num_heads": 8,
+      "num_cross_layers": 1,
+      "dropout": 0.3,
+      "modality_mode": "text_only",
+      "modality_dropout_p": 0.15,
+      "use_cross_attn": true,
+      "use_gmu": true,
+      "use_aux_heads": true,
+      "gradient_checkpointing": false,
+      "max_length": 77
+    },
+    "loss": {
+      "loss_type": "ce",
+      "label_smoothing": 0.05,
+      "use_class_weights": true,
+      "class_weight_mode": "sqrt_inv",
+      "focal_gamma": 1.5,
+      "logit_adj_tau": 0.35,
+      "aux_text_weight": 0.0,
+      "aux_image_weight": 0.0,
+      "rdrop_alpha": 0.0
+    },
+    "train": {
+      "epochs": 8,
+      "batch_size": 32,
+      "eval_batch_size": 32,
+      "grad_accum_steps": 1,
+      "backbone_lr": 1.5e-05,
+      "head_lr": 0.0002,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.1,
+      "max_grad_norm": 1.0,
+      "freeze_backbone_epochs": 1,
+      "use_amp": true,
+      "amp_dtype": "bf16",
+      "ema_decay": 0.995,
+      "select_metric": "composite",
+      "patience": 4,
+      "save_checkpoint": false,
+      "run_masked_ablation": false,
+      "quiet": false
+    }
+  }
+}

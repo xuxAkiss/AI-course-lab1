@@ -1,0 +1,211 @@
+{
+  "exp_name": "B7_siglip_base_384",
+  "fold": 0,
+  "split_type": "stratified",
+  "seed": 42,
+  "device": "cuda",
+  "amp_dtype": "torch.bfloat16",
+  "best_epoch": 4,
+  "select_metric": "composite",
+  "elapsed_sec": 861.1,
+  "n_params_total": 211342859,
+  "n_params_trainable": 100630281,
+  "best_val_metrics": {
+    "accuracy": 0.76375,
+    "macro_f1": 0.63268,
+    "weighted_f1": 0.74956,
+    "composite": 0.69822,
+    "ece": 0.03271,
+    "per_class": {
+      "negative": {
+        "precision": 0.77612,
+        "recall": 0.65272,
+        "f1": 0.70909,
+        "support": 239
+      },
+      "neutral": {
+        "precision": 0.47917,
+        "recall": 0.27381,
+        "f1": 0.34848,
+        "support": 84
+      },
+      "positive": {
+        "precision": 0.78403,
+        "recall": 0.90566,
+        "f1": 0.84047,
+        "support": 477
+      }
+    },
+    "confusion_matrix": [
+      [
+        156,
+        13,
+        70
+      ],
+      [
+        12,
+        23,
+        49
+      ],
+      [
+        33,
+        12,
+        432
+      ]
+    ]
+  },
+  "masked_modality_ablation": {
+    "mask_image_text_only": {
+      "accuracy": 0.64375,
+      "macro_f1": 0.40549,
+      "weighted_f1": 0.58516,
+      "composite": 0.52462,
+      "ece": 0.05086,
+      "per_class": {
+        "negative": {
+          "precision": 0.6,
+          "recall": 0.33891,
+          "f1": 0.43316,
+          "support": 239
+        },
+        "neutral": {
+          "precision": 0.33333,
+          "recall": 0.0119,
+          "f1": 0.02299,
+          "support": 84
+        },
+        "positive": {
+          "precision": 0.65408,
+          "recall": 0.90776,
+          "f1": 0.76032,
+          "support": 477
+        }
+      },
+      "confusion_matrix": [
+        [
+          81,
+          1,
+          157
+        ],
+        [
+          11,
+          1,
+          72
+        ],
+        [
+          43,
+          1,
+          433
+        ]
+      ]
+    },
+    "mask_text_image_only": {
+      "accuracy": 0.74625,
+      "macro_f1": 0.55623,
+      "weighted_f1": 0.71481,
+      "composite": 0.65124,
+      "ece": 0.05061,
+      "per_class": {
+        "negative": {
+          "precision": 0.76684,
+          "recall": 0.61925,
+          "f1": 0.68519,
+          "support": 239
+        },
+        "neutral": {
+          "precision": 0.42105,
+          "recall": 0.09524,
+          "f1": 0.15534,
+          "support": 84
+        },
+        "positive": {
+          "precision": 0.75,
+          "recall": 0.92453,
+          "f1": 0.82817,
+          "support": 477
+        }
+      },
+      "confusion_matrix": [
+        [
+          148,
+          5,
+          86
+        ],
+        [
+          15,
+          8,
+          61
+        ],
+        [
+          30,
+          6,
+          441
+        ]
+      ]
+    }
+  },
+  "config": {
+    "exp_name": "B7_siglip_base_384",
+    "seed": 42,
+    "data": {
+      "data_dir": "data_raw/project5/data",
+      "splits_csv": "outputs/splits/train_folds.csv",
+      "test_txt": "data_raw/project5/test_without_label.txt",
+      "fold": 0,
+      "split_type": "stratified",
+      "text_mode": "clean_keep_hashtag",
+      "image_aug": "standard",
+      "caption_csv": null,
+      "num_workers": 2
+    },
+    "model": {
+      "backbone_type": "siglip",
+      "model_name": "google/siglip-base-patch16-384",
+      "fusion_type": "cmag",
+      "hidden_dim": 512,
+      "num_heads": 8,
+      "num_cross_layers": 1,
+      "dropout": 0.3,
+      "modality_mode": "multimodal",
+      "modality_dropout_p": 0.15,
+      "use_cross_attn": true,
+      "use_gmu": true,
+      "use_aux_heads": true,
+      "gradient_checkpointing": true,
+      "max_length": 64,
+      "unfreeze_last_n_text": 6,
+      "unfreeze_last_n_vision": 6
+    },
+    "loss": {
+      "loss_type": "ce",
+      "label_smoothing": 0.05,
+      "use_class_weights": true,
+      "class_weight_mode": "sqrt_inv",
+      "focal_gamma": 1.5,
+      "logit_adj_tau": 0.35,
+      "aux_text_weight": 0.2,
+      "aux_image_weight": 0.2,
+      "rdrop_alpha": 0.0
+    },
+    "train": {
+      "epochs": 8,
+      "batch_size": 16,
+      "eval_batch_size": 32,
+      "grad_accum_steps": 2,
+      "backbone_lr": 1.5e-05,
+      "head_lr": 0.0002,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.1,
+      "max_grad_norm": 1.0,
+      "freeze_backbone_epochs": 1,
+      "use_amp": true,
+      "amp_dtype": "bf16",
+      "ema_decay": 0.995,
+      "select_metric": "composite",
+      "patience": 4,
+      "save_checkpoint": false,
+      "run_masked_ablation": true,
+      "quiet": false
+    }
+  }
+}
