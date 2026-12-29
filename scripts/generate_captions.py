@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+import src  # noqa: F401 - ensures HF_HOME points to outputs/cache/hf
 import pandas as pd
 import torch
 from PIL import Image

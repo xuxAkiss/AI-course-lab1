@@ -23,7 +23,7 @@ from src.data.dataset import (
     load_fold_dataframes,
 )
 from src.engine.evaluator import evaluate_model, export_bad_cases
-from src.models.backbones import build_backbone_and_processors
+from src.models.backbones import apply_partial_freezing, build_backbone_and_processors
 from src.models.fusion import MultimodalClassifier
 from src.models.losses import MultimodalLoss, compute_class_priors, compute_class_weights
 from src.utils.config import save_json
@@ -60,8 +60,8 @@ class ModelEMA:
         self.backup = {}
 
 
-def set_backbone_trainable(model: MultimodalClassifier, trainable: bool) -> None:
-    for p in model.backbone.parameters():
+def set_params_trainable(params: list[nn.Parameter], trainable: bool) -> None:
+    for p in params:
         p.requires_grad = trainable
 
 
@@ -101,6 +101,16 @@ def run_single_experiment(
     backbone, tokenizer, img_meta = build_backbone_and_processors(model_cfg)
     if model_cfg.get("gradient_checkpointing", False):
         backbone.set_gradient_checkpointing(True)
+    freeze_stats = apply_partial_freezing(
+        backbone,
+        unfreeze_last_n_text=model_cfg.get("unfreeze_last_n_text"),
+        unfreeze_last_n_vision=model_cfg.get("unfreeze_last_n_vision"),
+    )
+    if freeze_stats["trainable"] < freeze_stats["total"]:
+        print(
+            f"  [Partial Freeze] Backbone trainable: "
+            f"{freeze_stats['trainable']/1e6:.1f}M / {freeze_stats['total']/1e6:.1f}M params"
+        )
 
     max_length = int(model_cfg.get("max_length", img_meta["default_max_length"]))
     image_size = int(model_cfg.get("image_size", img_meta["image_size"]))
@@ -145,6 +155,7 @@ def run_single_experiment(
         shuffle=True,
         num_workers=num_workers,
         pin_memory=pin_memory,
+        persistent_workers=(num_workers > 0),
         collate_fn=collator,
         drop_last=False,
     )
@@ -154,6 +165,7 @@ def run_single_experiment(
         shuffle=False,
         num_workers=num_workers,
         pin_memory=pin_memory,
+        persistent_workers=(num_workers > 0),
         collate_fn=collator,
     )
 
@@ -208,6 +220,7 @@ def run_single_experiment(
     use_rdrop = float(loss_cfg.get("rdrop_alpha", 0.0)) > 0.0
 
     param_groups = model.get_param_groups(backbone_lr=backbone_lr, head_lr=head_lr, weight_decay=weight_decay)
+    trainable_bb_params = [p for p in model.backbone.parameters() if p.requires_grad]
     optimizer = torch.optim.AdamW(param_groups)
     steps_per_epoch = math.ceil(len(train_loader) / grad_accum)
     total_steps = max(steps_per_epoch * epochs, 1)
@@ -240,7 +253,7 @@ def run_single_experiment(
 
     for epoch in range(1, epochs + 1):
         if freeze_bb_epochs > 0:
-            set_backbone_trainable(model, trainable=(epoch > freeze_bb_epochs))
+            set_params_trainable(trainable_bb_params, trainable=(epoch > freeze_bb_epochs))
 
         model.train()
         optimizer.zero_grad(set_to_none=True)

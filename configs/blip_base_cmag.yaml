@@ -6,11 +6,14 @@ model:
   model_name: Salesforce/blip-itm-base-coco
   max_length: 96
   hidden_dim: 512
-  gradient_checkpointing: false
+  gradient_checkpointing: true
+  unfreeze_last_n_text: 6
+  unfreeze_last_n_vision: 6
 
 train:
   epochs: 8
   batch_size: 16
+  eval_batch_size: 32
   grad_accum_steps: 2
   backbone_lr: 1.5e-5
   head_lr: 2.0e-4

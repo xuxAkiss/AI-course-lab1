@@ -114,7 +114,7 @@ class CLIPBackbone(nn.Module):
 
     def __init__(self, model_name: str, use_projected_seq: bool = True) -> None:
         super().__init__()
-        self.clip = CLIPModel.from_pretrained(model_name)
+        self.clip = CLIPModel.from_pretrained(model_name, dtype=torch.float32, use_kernels=False)
         self.use_projected_seq = use_projected_seq
         proj_dim = int(self.clip.config.projection_dim)
         if use_projected_seq:
@@ -126,7 +126,7 @@ class CLIPBackbone(nn.Module):
 
     def set_gradient_checkpointing(self, enabled: bool) -> None:
         if enabled:
-            self.clip.gradient_checkpointing_enable()
+            self.clip.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
 
     def forward(
         self,
@@ -163,13 +163,13 @@ class SigLIPBackbone(nn.Module):
 
     def __init__(self, model_name: str) -> None:
         super().__init__()
-        self.siglip = SiglipModel.from_pretrained(model_name)
+        self.siglip = SiglipModel.from_pretrained(model_name, dtype=torch.float32, use_kernels=False)
         self.text_dim = int(self.siglip.config.text_config.hidden_size)
         self.vision_dim = int(self.siglip.config.vision_config.hidden_size)
 
     def set_gradient_checkpointing(self, enabled: bool) -> None:
         if enabled:
-            self.siglip.gradient_checkpointing_enable()
+            self.siglip.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
 
     def forward(
         self,
@@ -200,14 +200,15 @@ class BLIPBackbone(nn.Module):
 
     def __init__(self, model_name: str) -> None:
         super().__init__()
-        self.blip = BlipForImageTextRetrieval.from_pretrained(model_name)
+        self.blip = BlipForImageTextRetrieval.from_pretrained(model_name, dtype=torch.float32, use_kernels=False)
         proj_dim = int(self.blip.config.image_text_hidden_size)
         self.text_dim = proj_dim
         self.vision_dim = proj_dim
 
     def set_gradient_checkpointing(self, enabled: bool) -> None:
-        if enabled and hasattr(self.blip, "gradient_checkpointing_enable"):
-            self.blip.gradient_checkpointing_enable()
+        if enabled and hasattr(self.blip, "vision_model") and hasattr(self.blip.vision_model, "gradient_checkpointing_enable"):
+            # Only checkpoint vision_model to avoid upstream BlipTextEmbeddings in-place `+=` error
+            self.blip.vision_model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
 
     def forward(
         self,
@@ -269,7 +270,7 @@ class DualEncoderBackbone(nn.Module):
         vision_type: str = "hf_auto",
     ) -> None:
         super().__init__()
-        self.text_encoder = AutoModel.from_pretrained(text_model_name)
+        self.text_encoder = AutoModel.from_pretrained(text_model_name, dtype=torch.float32, use_kernels=False)
         self.text_dim = int(self.text_encoder.config.hidden_size)
         self.vision_type = vision_type
 
@@ -277,19 +278,19 @@ class DualEncoderBackbone(nn.Module):
             self.vision_encoder = TorchvisionResNetEncoder(arch=vision_model_name, pretrained=True)
             self.vision_dim = self.vision_encoder.out_dim
         elif vision_type == "clip_vision":
-            self.vision_encoder = CLIPVisionModel.from_pretrained(vision_model_name)
+            self.vision_encoder = CLIPVisionModel.from_pretrained(vision_model_name, dtype=torch.float32, use_kernels=False)
             self.vision_dim = int(self.vision_encoder.config.hidden_size)
         else:
-            self.vision_encoder = AutoModel.from_pretrained(vision_model_name)
+            self.vision_encoder = AutoModel.from_pretrained(vision_model_name, dtype=torch.float32, use_kernels=False)
             self.vision_dim = int(self.vision_encoder.config.hidden_size)
 
     def set_gradient_checkpointing(self, enabled: bool) -> None:
         if not enabled:
             return
         if hasattr(self.text_encoder, "gradient_checkpointing_enable"):
-            self.text_encoder.gradient_checkpointing_enable()
+            self.text_encoder.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
         if hasattr(self.vision_encoder, "gradient_checkpointing_enable"):
-            self.vision_encoder.gradient_checkpointing_enable()
+            self.vision_encoder.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
 
     def forward(
         self,
@@ -322,6 +323,87 @@ class DualEncoderBackbone(nn.Module):
             vision_seq=vision_seq,
             vision_pooled=vision_pooled,
         )
+
+
+def apply_partial_freezing(
+    backbone: nn.Module,
+    unfreeze_last_n_text: Optional[int] = None,
+    unfreeze_last_n_vision: Optional[int] = None,
+) -> Dict[str, int]:
+    """Freeze lower transformer layers on large backbones to fit 8GB VRAM without WDDM paging.
+
+    Always keeps top-K layers, final LayerNorms, poolers, and vision-language projections trainable.
+    """
+    if unfreeze_last_n_text is None and unfreeze_last_n_vision is None:
+        total = sum(p.numel() for p in backbone.parameters())
+        return {"total": total, "trainable": total}
+
+    import re
+
+    layer_re = re.compile(r"\.layers\.(\d+)\.|\.layer\.(\d+)\.")
+
+    # Discover max layer index separately for text and vision submodules
+    max_text_layer = -1
+    max_vis_layer = -1
+    for name, _ in backbone.named_parameters():
+        m = layer_re.search(name)
+        if not m:
+            continue
+        idx = int(m.group(1) if m.group(1) is not None else m.group(2))
+        is_vis = any(k in name for k in ("vision", "visual"))
+        if is_vis:
+            max_vis_layer = max(max_vis_layer, idx)
+        else:
+            max_text_layer = max(max_text_layer, idx)
+
+    text_cutoff = (max_text_layer - unfreeze_last_n_text + 1) if (unfreeze_last_n_text is not None and max_text_layer >= 0) else -1
+    vis_cutoff = (max_vis_layer - unfreeze_last_n_vision + 1) if (unfreeze_last_n_vision is not None and max_vis_layer >= 0) else -1
+
+    always_keep = ("projection", "proj", "post_layernorm", "final_layer_norm", "pooler", "head", "layernorm")
+
+    for name, param in backbone.named_parameters():
+        is_vis = any(k in name for k in ("vision", "visual"))
+        cutoff = vis_cutoff if is_vis else text_cutoff
+        limit_set = (unfreeze_last_n_vision is not None) if is_vis else (unfreeze_last_n_text is not None)
+        if not limit_set:
+            param.requires_grad = True
+            continue
+
+        m = layer_re.search(name)
+        if m:
+            idx = int(m.group(1) if m.group(1) is not None else m.group(2))
+            param.requires_grad = idx >= cutoff
+        elif any(k in name.lower() for k in always_keep) and "embeddings" not in name.lower():
+            param.requires_grad = True
+        else:
+            # Freeze bottom embeddings / patch convs when partial freezing is active
+            param.requires_grad = False
+
+    total = sum(p.numel() for p in backbone.parameters())
+    trainable = sum(p.numel() for p in backbone.parameters() if p.requires_grad)
+    return {"total": total, "trainable": trainable}
+
+
+class SiglipTokenizerWrapper:
+    """Module-level picklable wrapper ensuring SigLIP always returns attention_mask on Windows spawn."""
+
+    def __init__(self, base_tokenizer: Any) -> None:
+        self.base_tok = base_tokenizer
+
+    def __call__(self, texts, padding=True, truncation=True, max_length=64, return_tensors="pt"):
+        out = self.base_tok(
+            texts,
+            padding="max_length",
+            truncation=truncation,
+            max_length=max_length,
+            return_tensors=return_tensors,
+        )
+        if "attention_mask" not in out:
+            pad_id = self.base_tok.pad_token_id if self.base_tok.pad_token_id is not None else 1
+            mask = (out["input_ids"] != pad_id).long()
+            mask[:, 0] = 1
+            out["attention_mask"] = mask
+        return out
 
 
 def build_backbone_and_processors(model_cfg: Dict[str, Any]) -> Tuple[nn.Module, Any, Dict[str, Any]]:
@@ -360,27 +442,7 @@ def build_backbone_and_processors(model_cfg: Dict[str, Any]) -> Tuple[nn.Module,
         backbone = SigLIPBackbone(name)
         img_size, mean, std, do_cc = extract_image_norm_params(processor.image_processor)
         max_len = min(int(model_cfg.get("max_length", 64)), int(backbone.siglip.config.text_config.max_position_embeddings))
-        # Wrap tokenizer to guarantee attention_mask is always returned
-        base_tok = processor.tokenizer
-
-        class _SiglipTokWrapper:
-            def __call__(self, texts, padding=True, truncation=True, max_length=64, return_tensors="pt"):
-                out = base_tok(
-                    texts,
-                    padding="max_length",
-                    truncation=truncation,
-                    max_length=max_length,
-                    return_tensors=return_tensors,
-                )
-                if "attention_mask" not in out:
-                    pad_id = base_tok.pad_token_id if base_tok.pad_token_id is not None else 1
-                    mask = (out["input_ids"] != pad_id).long()
-                    # Ensure at least 1 active token per row
-                    mask[:, 0] = 1
-                    out["attention_mask"] = mask
-                return out
-
-        return backbone, _SiglipTokWrapper(), {
+        return backbone, SiglipTokenizerWrapper(processor.tokenizer), {
             "image_size": img_size,
             "mean": mean,
             "std": std,

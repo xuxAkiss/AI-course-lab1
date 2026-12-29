@@ -4,15 +4,23 @@ project5/
 project5.zip
 *.zip
 实验五要求.pptx
+实验报告模板.pdf
 *.pptx
 
 # Checkpoints, model weights, and large/raw-text run outputs
 outputs/checkpoints/
 outputs/oof/
 outputs/cache/
+outputs/kfold/
+outputs/report_preview/
 outputs/eda/*examples*.csv
 outputs/eda/blip_captions.csv
+outputs/experiments/*/*/val_oof.npz
+outputs/experiments/*/*/bad_cases.csv
+outputs/submission/ensemble_oof.npz
 outputs/_smoke_test/
+report/lab5_report.html
+report/*.pdf
 *.pt
 *.pth
 *.bin

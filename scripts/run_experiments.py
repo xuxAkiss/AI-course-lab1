@@ -55,14 +55,15 @@ def get_suites(caption_csv: str = "outputs/eda/blip_captions.csv") -> Dict[str, 
             ("U4_clip_large_image_only", "configs/clip_large_cmag.yaml", ["model.modality_mode=image_only", "loss.aux_text_weight=0.0", "loss.aux_image_weight=0.0", "train.run_masked_ablation=false"]),
         ],
         # Exp 5: Data-Driven Bad-Case Iterations (Imbalance Losses, Label-Noise Reg, Leakage Check)
+        # Controlled on CLIP-B/16 + CMAG-Net for direct apples-to-apples comparison with Exp 1 & Exp 2
         "badcase_iter": [
-            ("I0_baseline_ce", "configs/clip_large_cmag.yaml", ["loss.loss_type=ce", "loss.label_smoothing=0.0", "loss.rdrop_alpha=0.0", "train.ema_decay=0.0"]),
-            ("I1a_weighted_ce", "configs/clip_large_cmag.yaml", ["loss.loss_type=weighted_ce", "loss.class_weight_mode=sqrt_inv", "loss.label_smoothing=0.0"]),
-            ("I1b_focal_loss", "configs/clip_large_cmag.yaml", ["loss.loss_type=focal", "loss.focal_gamma=1.5", "loss.class_weight_mode=sqrt_inv"]),
-            ("I1c_logit_adjusted", "configs/clip_large_cmag.yaml", ["loss.loss_type=logit_adj", "loss.logit_adj_tau=0.35"]),
-            ("I2a_ls005_ema", "configs/clip_large_cmag.yaml", ["loss.loss_type=logit_adj", "loss.logit_adj_tau=0.35", "loss.label_smoothing=0.05", "train.ema_decay=0.995"]),
-            ("I2b_ls005_rdrop_ema", "configs/clip_large_cmag.yaml", ["loss.loss_type=logit_adj", "loss.logit_adj_tau=0.35", "loss.label_smoothing=0.05", "loss.rdrop_alpha=0.5", "train.ema_decay=0.995"]),
-            ("I3_group_kfold_leak_check", "configs/clip_large_cmag.yaml", ["data.split_type=group"]),
+            ("I0_baseline_ce", "configs/clip_base_cmag.yaml", ["loss.loss_type=ce", "loss.label_smoothing=0.0", "loss.rdrop_alpha=0.0", "train.ema_decay=0.0"]),
+            ("I1a_weighted_ce", "configs/clip_base_cmag.yaml", ["loss.loss_type=weighted_ce", "loss.class_weight_mode=sqrt_inv", "loss.label_smoothing=0.0", "train.ema_decay=0.0"]),
+            ("I1b_focal_loss", "configs/clip_base_cmag.yaml", ["loss.loss_type=focal", "loss.focal_gamma=1.5", "loss.class_weight_mode=sqrt_inv", "loss.label_smoothing=0.0", "train.ema_decay=0.0"]),
+            ("I1c_logit_adjusted", "configs/clip_base_cmag.yaml", ["loss.loss_type=logit_adj", "loss.logit_adj_tau=0.35", "loss.label_smoothing=0.0", "train.ema_decay=0.0"]),
+            ("I2a_logit_adj_ls_ema", "configs/clip_base_cmag.yaml", ["loss.loss_type=logit_adj", "loss.logit_adj_tau=0.35", "loss.label_smoothing=0.05", "train.ema_decay=0.995"]),
+            ("I2b_logit_adj_ls_rdrop_ema", "configs/clip_base_cmag.yaml", ["loss.loss_type=logit_adj", "loss.logit_adj_tau=0.35", "loss.label_smoothing=0.05", "loss.rdrop_alpha=0.5", "train.ema_decay=0.995", "train.batch_size=16", "train.grad_accum_steps=2"]),
+            ("I3_group_kfold_leak_check", "configs/clip_base_cmag.yaml", ["data.split_type=group", "loss.loss_type=logit_adj", "loss.logit_adj_tau=0.35", "loss.label_smoothing=0.05", "train.ema_decay=0.995"]),
         ],
     }
     if Path(caption_csv).exists():

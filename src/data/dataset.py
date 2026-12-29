@@ -15,19 +15,32 @@ from src.data.preprocess import LABEL2ID, clean_text, read_text_file
 ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 
+def _parse_image_size(cfg_obj: Any, default: int = 224) -> Optional[int]:
+    """Handle int, dict, Mapping, or transformers 5.x SizeDict cleanly."""
+    if cfg_obj is None:
+        return None
+    if isinstance(cfg_obj, (int, float)):
+        return int(cfg_obj)
+    # Try mapping-style access first (works for dict & SizeDict)
+    for key in ("height", "shortest_edge", "width"):
+        if hasattr(cfg_obj, "get"):
+            val = cfg_obj.get(key)
+            if val is not None:
+                return int(val)
+        val = getattr(cfg_obj, key, None)
+        if val is not None:
+            return int(val)
+    return default
+
+
 def extract_image_norm_params(image_processor: Any) -> Tuple[int, List[float], List[float], bool]:
     """Read (image_size, mean, std, do_center_crop) from a HuggingFace image processor."""
-    size_cfg = getattr(image_processor, "size", 224)
     crop_cfg = getattr(image_processor, "crop_size", None)
-    if isinstance(crop_cfg, dict):
-        img_size = int(crop_cfg.get("height", crop_cfg.get("shortest_edge", 224)))
-    elif isinstance(size_cfg, dict):
-        img_size = int(size_cfg.get("height", size_cfg.get("shortest_edge", 224)))
-    else:
-        img_size = int(size_cfg)
+    size_cfg = getattr(image_processor, "size", 224)
+    img_size = _parse_image_size(crop_cfg) or _parse_image_size(size_cfg) or 224
 
-    mean = list(getattr(image_processor, "image_mean", [0.485, 0.456, 0.406]))
-    std = list(getattr(image_processor, "image_std", [0.229, 0.224, 0.225]))
+    mean = [float(x) for x in getattr(image_processor, "image_mean", [0.485, 0.456, 0.406])]
+    std = [float(x) for x in getattr(image_processor, "image_std", [0.229, 0.224, 0.225])]
     do_center_crop = bool(getattr(image_processor, "do_center_crop", True))
     return img_size, mean, std, do_center_crop
 

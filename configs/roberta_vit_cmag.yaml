@@ -3,7 +3,7 @@ exp_name: roberta_vit_cmag
 
 model:
   backbone_type: dual
-  text_model_name: roberta-base
+  text_model_name: FacebookAI/roberta-base
   vision_model_name: google/vit-base-patch16-224
   vision_type: hf_auto
   max_length: 128
